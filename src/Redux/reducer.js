@@ -1,27 +1,45 @@
-import { ADD_COMPANY ,GET_COMPANY} from "./action";
+import { GETUSERS,GET_MY_MATCHES} from "./action";
 
 
-const initialaddcomState ={
-    addcompany:[],
+const initialuserState ={
+    users:[],
 }
 
-export const addcompanyReducer =(state=initialaddcomState,action)=>{
+export const usersReducer =(state=initialuserState,action)=>{
 
-    if (action.type===ADD_COMPANY) {
+    if (action.type===GETUSERS) {
 
     return{
         ...state,
-        addcompany:[action.payload,...state.addcompany]
+        users:action.payload
     }
         
-    } else if(action.type===GET_COMPANY){
-     return{
-        ...state,
-        addcompany:action.payload
-     }
-       
     } else{
         return state
     }
 
 }
+
+
+// Initial State
+const initialMatchState = {
+    matches: [],
+};
+
+// Reducer
+export const matchReducer = (state = initialMatchState, action) => {
+    
+    if (action.type === GET_MY_MATCHES) {
+        return {
+            ...state,
+            matches: action.payload,
+            
+        };
+    } else{
+  return state;
+    }
+    
+
+    
+  
+};

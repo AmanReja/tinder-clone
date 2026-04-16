@@ -1,13 +1,12 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { addcompanyReducer} from "./reducer";
+import { usersReducer,matchReducer} from "./reducer";
 
 const store = configureStore({
   reducer: {
 
-    addcompany:addcompanyReducer,
+    users:usersReducer,
    
-    
-
+    matches:matchReducer,
     
    
   },
