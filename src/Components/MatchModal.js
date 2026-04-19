@@ -98,4 +98,11 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontSize: 16,
   },
+    topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+  }, 
 });

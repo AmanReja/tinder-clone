@@ -1,8 +1,10 @@
-import { GETUSERS,GET_MY_MATCHES} from "./action";
+import { GETUSERS,GET_MY_MATCHES,GET_LIKED_USERS,GET_MY_PROFILE,UPDATE_MY_PROFILE,GET_MESSAGES,ADD_MESSAGE} from "./action";
 
 
 const initialuserState ={
     users:[],
+    me:null,
+    likedusers:[]
 }
 
 export const usersReducer =(state=initialuserState,action)=>{
@@ -14,7 +16,20 @@ export const usersReducer =(state=initialuserState,action)=>{
         users:action.payload
     }
         
-    } else{
+    } else if(action.type===GET_MY_PROFILE){
+        return {
+          ...state,
+          me:action.payload
+
+        }
+    
+    } else if(action.type===GET_LIKED_USERS){
+        return {
+          ...state,
+          likedusers:action.payload
+
+        }
+    } else {
         return state
     }
 
@@ -42,4 +57,25 @@ export const matchReducer = (state = initialMatchState, action) => {
 
     
   
+};
+
+
+const initialMessageState = {
+  messages: [],
+ 
+};
+
+export const messageReducer = (state = initialMessageState, action) => {
+  switch (action.type) {
+  
+    case GET_MESSAGES:
+      return {
+        ...state,
+        messages: action.payload,
+
+      };
+
+    default:
+      return state;
+  }
 };

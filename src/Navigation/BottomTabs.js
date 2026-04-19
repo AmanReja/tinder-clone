@@ -7,8 +7,15 @@ import { View, StyleSheet } from "react-native";
 import SwipeScreen from "../Screens/SwipeScreen";
 import ChatScreen from "../Screens/ChatScreen";
 import ProfileScreen from "../Screens/ProfileScreen";
-import LikeScreen  from "../Screens/LikesScreen"
-import EditProfileScreen from "../Screens/EditProfileScreen"
+import MatchScreen  from "../Screens/MatchScreen";
+import LikeScreen  from "../Screens/LikeScreen";
+
+
+import EditProfileScreen from "../Screens/EditProfileScreen";
+
+
+
+
 
 const Tab = createBottomTabNavigator();
 
@@ -27,7 +34,7 @@ const BottomTabs = () => {
 
           if (route.name === "SwipeScreen") {
             iconName = "flame";
-          } else if (route.name === "like") {
+          } else if (route.name === "Match") {
             iconName = "heart";
          
           } else if (route.name === "Chat") {
@@ -47,9 +54,10 @@ const BottomTabs = () => {
       })}
     >
       <Tab.Screen name="SwipeScreen" component={SwipeScreen} />
-      <Tab.Screen name="like" component={LikeScreen} />
+      <Tab.Screen name="Match" component={ MatchScreen} />
       <Tab.Screen name="Chat" component={ChatScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
+      
       
     </Tab.Navigator>
   );

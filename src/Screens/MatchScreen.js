@@ -11,6 +11,7 @@ import {
   RefreshControl,
   ActivityIndicator
 } from "react-native";
+import Tindericon from "../assets/icons/tinder.svg" 
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import { getMyMatches } from "../Redux/action";
 import { useDispatch, useSelector } from "react-redux";
@@ -23,7 +24,7 @@ const TINDER_BLUE = "#3DAEFF";
 
 const CARD_WIDTH = (width - 48) / 2;
 
-export default function LikesScreen({ navigation }) {
+export default function MatchScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
   const [loading, setLoading] = useState(true);
   
@@ -130,17 +131,24 @@ export default function LikesScreen({ navigation }) {
           <StatusBar barStyle="dark-content" backgroundColor="#fff" />
           
           <View style={styles.header}>
-            <View>
-              <Text style={styles.headerTitle}>Likes You</Text>
-              <Text style={styles.headerSub}>No likes yet</Text>
-            </View>
+                      <View style={styles.topBar}>
+                     
+            
+                        <View style={styles.logoRow}>
+                          <Tindericon height={60} width={40} />
+                          <Text style={styles.logoTextTop}>Minder</Text>
+                        </View>
+            
+                    
+                      </View>
+          
             <View style={styles.headerBadge}>
               <Text style={styles.headerBadgeText}>0</Text>
             </View>
           </View>
 
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyEmoji}>💔</Text>
+            <Tindericon height={60} width={40} />
             <Text style={styles.emptyTitle}>No matches yet</Text>
             <Text style={styles.emptySubtitle}>
               Keep swiping right to find people who like you back!
@@ -176,7 +184,7 @@ export default function LikesScreen({ navigation }) {
         </View>
 
         {/* Gold promo banner (optional - show only for free users) */}
-        <TouchableOpacity style={styles.goldBanner} activeOpacity={0.85}>
+        <TouchableOpacity onPress={()=>{navigation.navigate("Like")}} style={styles.goldBanner} activeOpacity={0.85}>
           <Text style={styles.goldIcon}>👑</Text>
           <View style={{ flex: 1 }}>
             <Text style={styles.goldTitle}>See who likes you</Text>
@@ -456,5 +464,10 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: "#bbb",
     fontWeight: "500",
+  }, logoRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  logoFlame: { fontSize: 22 },
+  logoTextTop: {
+    fontSize: 22, fontWeight: '800',color:"red",
+    fontStyle: 'italic', letterSpacing: 0.5,
   },
 });

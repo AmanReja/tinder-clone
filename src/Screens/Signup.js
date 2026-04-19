@@ -691,7 +691,7 @@ export default function Signup() {
             {currentStep === 0 && (
               <TouchableOpacity
                 style={styles.loginLink}
-                onPress={() => navigation.navigate('login')}
+                onPress={() => navigation.navigate('Login')}
               >
                 <Text style={styles.loginLinkText}>
                   Already have an account?{' '}

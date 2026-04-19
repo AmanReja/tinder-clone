@@ -14,6 +14,7 @@ import Chatbubblescreen from "../Screens/Chatbubblescreen"
 
 import Signup from "../Screens/Signup";
 import SwipeScreen from "../Screens/SwipeScreen"
+import LikeScreen  from '../Screens/LikeScreen';
 
 import tw from "twrnc"
 
@@ -26,13 +27,12 @@ const AppNavigator = () => {
         <Stack.Navigator initialRouteName='Signup' screenOptions={{ headerShown: false }}>
          
           <Stack.Screen name="Signup" component={Signup} />
-          <Stack.Screen name="login" component={Login} />
+          <Stack.Screen name="Login" component={Login} />
           <Stack.Screen name="SwipeScreen" component={SwipeScreen} />
           <Stack.Screen name="MainApp" component={BottomTabs} />
           <Stack.Screen name="EditProfile" component={EditProfileScreen} />
-          <Stack.Screen name="ChatBubble" component={Chatbubblescreen}
-
-        />
+          <Stack.Screen name="ChatBubble" component={Chatbubblescreen} />
+          <Stack.Screen name="Like" component={LikeScreen} />
          
         </Stack.Navigator>
      

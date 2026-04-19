@@ -7,6 +7,16 @@ import {getauthHeader} from "../helpers/getauthHeader"
 export const SIGNUP = "SIGNUP"; 
 export const LOGIN = "LOGIN";
 export const GETUSERS = "GETUSERS";
+export const GET_MY_PROFILE = "GET_MY_PROFILE";
+
+export const UPDATE_MY_PROFILE = "UPDATE_MY_PROFILE";
+export const GET_LIKED_USERS = "GET_LIKED_USERS";
+export const GET_MESSAGES = "GET_MESSAGES";
+export const ADD_MESSAGE = "ADD_MESSAGE";
+
+
+// alex@gmail.com
+// Alex123
 
 
 export const GET_MY_MATCHES = 'GET_MY_MATCHES';
@@ -16,7 +26,7 @@ const baseUrl = "http://10.93.220.66:3000";
 export const signup =
   (userdata, setLoad,navigation) =>
   async (dispatch) => {
-    console.log(25, userdata);
+  
     setLoad(true);
 
   
@@ -33,7 +43,7 @@ export const signup =
 
 
       const data = await res.json();
-      console.log(data);
+      
 
       if (res.status === 201) {
          navigation.navigate('MainApp')
@@ -56,20 +66,10 @@ export const signup =
         });
       }
     } catch (error) {
-      if (error.name === "AbortError") {
-        Toast.show({
-          type: "error",
-          position: "bottom",
-          text1: "Request Timeout",
-          text2: "Server is taking too long",
-        });
-      } else {
-        Toast.show({
-          type: "error",
-          position: "bottom",
-          text1: "Network Error",
-        });
-      }
+    console.log(error);
+    
+      
+      
     } finally {
       setLoad(false);
     }
@@ -267,3 +267,164 @@ setLoad(false)
   }
 };
 
+
+
+export const getMyProfile =
+  () =>
+  async (dispatch) => {
+    try {
+      const token = await getToken();
+
+      const res = await fetch(`${baseUrl}/user/getMyprofile`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await res.json();
+
+      dispatch({ type: "GET_MY_PROFILE", payload: data });
+
+      return data; // ✅ important
+    } catch (error) {
+      console.log("Error fetching profile:", error);
+      throw error;
+    }
+  };
+
+
+
+  export const updateMyProfile =
+  (profileData) =>
+  async (dispatch) => {
+    try {
+      const token = await getToken();
+
+      const res = await fetch(`${baseUrl}/user/updateMyProfile`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(profileData),
+      });
+
+      const data = await res.json();
+      if( res.status===200){
+        dispatch(getMyProfile())
+         Toast.show({
+          type: "success",
+          position: "bottom",
+          text1: "Profile Updated",
+          visibilityTime: 2000,
+        });
+
+        dispatch(getMyProfile())
+
+      }
+
+      
+
+      return data; // ✅ important
+    } catch (error) {
+      console.log("Error updating profile:", error);
+      throw error;
+    }
+  };
+
+  export const getLikedUsers =
+  (setLoading) =>
+  async (dispatch) => {
+    try {
+      setLoading(true)
+      const token = await getToken();
+
+      const res = await fetch(`${baseUrl}/user/liked-users`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await res.json();
+
+      dispatch({
+        type: "GET_LIKED_USERS",
+        payload: data.users,
+      });
+setLoading(false)
+      return data; // ✅ important
+    } catch (error) {
+      console.log("Error fetching liked users:", error);
+      setLoading(false)
+      throw error;
+    }
+  };
+
+
+
+  export const getMessages =
+  (matchId) =>
+  async (dispatch) => {
+    try {
+      const token = await getToken();
+
+      const res = await fetch(`${baseUrl}/message/${matchId}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await res.json();
+
+      dispatch({
+        type: "GET_MESSAGES",
+        payload: data.messages,
+      });
+
+      return data.messages; // ✅ return for UI usage
+    } catch (error) {
+      console.log("Error fetching messages:", error);
+      throw error;
+    }
+  };
+
+  export const sendMessage =
+  (matchId, message) =>
+  async (dispatch) => {
+    console.log(matchId, message);
+    
+    try {
+      const token = await getToken();
+
+      const res = await fetch(`${baseUrl}/message/send/${matchId}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ message }),
+      });
+
+      const data = await res.json();
+
+      // ✅ Add message instantly to Redux
+      dispatch({
+        type: "ADD_MESSAGE",
+        payload: data,
+      });
+      console.log("messaged",data);
+
+    dispatch(getMessages(matchId))
+      
+      return data; // useful for UI
+    } catch (error) {
+      console.log("Error sending message:", error);
+      throw error;
+    }
+  };

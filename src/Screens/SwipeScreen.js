@@ -14,6 +14,10 @@ import {
   RefreshControl
 } from 'react-native';
 import MatchModel from "../Components/MatchModal"
+import Tindericon from "../assets/icons/tinder.svg"
+import {connectSocket,disconnectSocket} from '../helpers/socket'
+import { jwtDecode } from "jwt-decode";
+import { getToken } from '../utils/authStorage';
 
 import { getusers,swipeLeft,swipeRight,superLike,getMyMatches } from '../Redux/action';
 import { SafeAreaView, SafeAreaProvider } from 'react-native-safe-area-context';
@@ -48,7 +52,10 @@ const mapUserToProfile = (user) => ({
   age: getAge(user.birth_date) || user.age || '',
   distance: user.distance_km !== undefined ? `${user.distance_km} km away` : 'Nearby',
   bio: user.bio || '',
-  tags: [], // backend doesn't send tags yet
+  tags: Array.isArray(user.tags) ? user.tags :        // ["Music", "Gaming"]
+        Array.isArray(user.interests) ? user.interests : // some backends call it interests
+        typeof user.tags === 'string' ? JSON.parse(user.tags) : // stored as JSON string
+        [],
   image: user.profile_image ? { uri: user.profile_image } : null,
   verified: user.verified || false,
   email: user.email,
@@ -263,6 +270,8 @@ const EmptyState = ({ onReset }) => (
 export default function SwipeScreen({ navigation }) {
   const dispatch = useDispatch();
   const usersdata = useSelector((state) => state.users.users?.users);
+  console.log("usersdata",usersdata);
+  
 
   const [refreshing, setRefreshing] = useState(false);
   const [profiles, setProfiles] = useState([]);
@@ -278,6 +287,21 @@ const [matchedUser, setMatchedUser] = useState(null);
   useEffect(() => {
     dispatch(getusers());
   }, [dispatch]);
+
+
+useEffect(() => {
+  const initSocket = async () => {
+    const token = await getToken();
+    if (!token) return;
+
+    const decoded = jwtDecode(token);
+    const userId = decoded.id;
+
+    connectSocket(userId);
+  };
+
+  initSocket();
+}, []);
 
   useEffect(() => {
     if (usersdata && Array.isArray(usersdata)) {
@@ -339,13 +363,14 @@ const handleSwipeRight = useCallback(async (profile) => {
     showActionToast('SUPER', profile.name);
   }, []);
 
-  const handleUndo = () => {
-    if (swipeHistory.length === 0) return;
-    const last = swipeHistory[swipeHistory.length - 1];
-    setSwipeHistory((h) => h.slice(0, -1));
-    setProfiles((p) => [last.profile, ...p]);
-  };
-
+const handleUndo = () => {
+  setSwipeHistory((h) => {
+    if (h.length === 0) return h;
+    const last = h[h.length - 1];
+    setProfiles((p) => [...p, last.profile]); // push to END — top card is last index
+    return h.slice(0, -1);
+  });
+};
   // Reset uses the original mapped backend data, not static
   const handleReset = () => {
     setProfiles([...originalProfiles]);
@@ -382,8 +407,8 @@ const handleSwipeRight = useCallback(async (profile) => {
          
 
             <View style={styles.logoRow}>
-              <Text style={styles.logoFlame}>🔥</Text>
-              <Text style={styles.logoTextTop}>minder</Text>
+              <Tindericon height={60} width={40} />
+              <Text style={styles.logoTextTop}>Minder</Text>
             </View>
 
         

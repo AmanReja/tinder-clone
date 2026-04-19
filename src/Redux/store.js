@@ -1,5 +1,5 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { usersReducer,matchReducer} from "./reducer";
+import { usersReducer,matchReducer,messageReducer} from "./reducer";
 
 const store = configureStore({
   reducer: {
@@ -7,7 +7,7 @@ const store = configureStore({
     users:usersReducer,
    
     matches:matchReducer,
-    
+    messages:messageReducer
    
   },
 });

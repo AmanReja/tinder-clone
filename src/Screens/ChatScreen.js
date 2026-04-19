@@ -10,11 +10,15 @@ import {
   StatusBar,
   Dimensions,
   ScrollView,
-  RefreshControl
+  RefreshControl,Platform
 } from "react-native";
+import Tindericon from "../assets/icons/tinder.svg"
+import Ionicons from "react-native-vector-icons/Ionicons";
 import { SafeAreaView, SafeAreaProvider } from "react-native-safe-area-context";
 import { useDispatch, useSelector } from "react-redux";
-import { getMyMatches } from "../Redux/action";
+import { getMyMatches,getMessages,sendMessage } from "../Redux/action";
+  import { getSocket } from "../helpers/socket";
+
 
 const { width } = Dimensions.get("window");
 
@@ -37,7 +41,7 @@ const ChatRow = ({ item, onPress }) => (
   <TouchableOpacity style={styles.chatRow} activeOpacity={0.75} onPress={() => onPress(item)}>
     <View style={styles.avatarWrapper}>
       <Image source={{ uri: item.profile_image || item.image }} style={styles.avatar} />
-      {item.online && <View style={styles.onlineDot} />}
+      {item.isonline && <View style={styles.onlineDot} />}
     </View>
     <View style={styles.chatMeta}>
       <View style={styles.chatTopRow}>
@@ -67,9 +71,55 @@ const ChatRow = ({ item, onPress }) => (
 export default function ChatScreen({ navigation }) {
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
+  const [onlineusers, setOnlineusers] = useState([]);
+  console.log("onlineusers",onlineusers);
+  
+
+
+
+
+
+useEffect(() => {
+  const socket = getSocket();
+  
+  console.log("📱 Platform:", Platform.OS);
+  console.log("🔍 Socket:", socket);
+  console.log("🔍 Socket connected:", socket?.connected);
+  console.log("🔍 Socket id:", socket?.id);
+
+  if (!socket) return;
+ socket.emit("getMyOnlineMatches");
+  socket.on("getonline", (data) => {
+    console.log("🔥 getonline received on", Platform.OS, ":", data);
+    setOnlineusers(data);
+  });
+
+  socket.on("userOnline", (userId) => {
+    console.log("🟢 userOnline received:", userId);
+    setOnlineusers((prev) => [...new Set([...prev, String(userId)])]);
+  });
+
+  socket.on("userOffline", (userId) => {
+    console.log("🔴 userOffline received:", userId);
+    setOnlineusers((prev) => prev.filter((id) => id !== String(userId)));
+  });
+
+  return () => {
+    socket.off("getonline");
+    socket.off("userOnline");
+    socket.off("userOffline");
+  };
+}, []);
 
   const dispatch = useDispatch();
   const matchdata = useSelector((state) => state.matches.matches?.matches);
+  console.log(matchdata);
+const enrichedMatches = (matchdata || []).map((item) => ({
+  ...item,
+  isonline: onlineusers.includes(String(item.user_id
+)), // 🔥 correct
+}));
+  
 
   useEffect(() => {
     dispatch(getMyMatches(setLoading));
@@ -82,13 +132,14 @@ const onRefresh = () => {
   dispatch(getMyMatches(setRefreshing));
 };
 
-  const filteredChats = (matchdata || []).filter((c) =>
+  const filteredChats = (enrichedMatches || []).filter((c) =>
     c.name?.toLowerCase().includes(search.toLowerCase())
   );
 
   const openChat = (user) => {
     navigation.navigate("ChatBubble", { user });
   };
+
 
   return (
     <SafeAreaProvider>
@@ -98,17 +149,25 @@ const onRefresh = () => {
         {/* ── Top Bar ── */}
         <View style={styles.topBar}>
           <View style={styles.logoRow}>
-            <Text style={styles.logoFlame}>🔥</Text>
-            <Text style={styles.logoText}>minder</Text>
+           <Tindericon height={60} width={40} />
+            <Text style={styles.logoText}>Minder</Text>
           </View>
           <TouchableOpacity style={styles.topBarBtn}>
-            <Text style={styles.topBarIcon}>🔔</Text>
+            <Text style={styles.topBarIcon}><Ionicons
+                          name="notifications"
+                          size={26}
+                          color={"#c5f25d"}
+                        /></Text>
           </TouchableOpacity>
         </View>
 
         {/* ── Search ── */}
         <View style={styles.searchBox}>
-          <Text style={styles.searchIcon}>🔍</Text>
+          <Text style={styles.searchIcon}><Ionicons
+                          name="search"
+                          size={26}
+                          color={"#070902"}
+                        /></Text>
           <TextInput
             style={styles.searchInput}
             placeholder="Search matches..."
@@ -142,14 +201,14 @@ const onRefresh = () => {
               {/* ── New Matches ── */}
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>New Matches</Text>
-                <Text style={styles.sectionCount}>{matchdata?.length || 0}</Text>
+                <Text style={styles.sectionCount}>{enrichedMatches?.length || 0}</Text>
               </View>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={styles.matchesRow}
               >
-                {(matchdata || []).map((m) => (
+                {(enrichedMatches || []).map((m) => (
                   <MatchBubble key={m.id?.toString()} item={m} onPress={openChat} />
                 ))}
               </ScrollView>
